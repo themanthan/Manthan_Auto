@@ -1,0 +1,78 @@
+package com.automationstore.testcases;
+
+/**
+ * 
+ */
+
+import org.testng.Assert;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Parameters;
+import org.testng.annotations.Test;
+
+import com.automationstore.base.BaseClass;
+import com.automationstore.dataprovider.DataProviders;
+import com.automationstore.pageobjects.AddToCartPage;
+import com.automationstore.pageobjects.AddressPage;
+import com.automationstore.pageobjects.IndexPage;
+import com.automationstore.pageobjects.LoginPage;
+import com.automationstore.pageobjects.OrderConfirmationPage;
+import com.automationstore.pageobjects.OrderPage;
+import com.automationstore.pageobjects.OrderSummary;
+import com.automationstore.pageobjects.PaymentPage;
+import com.automationstore.pageobjects.SearchResultPage;
+import com.automationstore.pageobjects.ShippingPage;
+import com.automationstore.utility.Log;
+
+/**
+ * @author abhijnan Mondal
+ *
+ */
+public class EndToEndTest extends BaseClass {
+	
+	private IndexPage index;
+	private SearchResultPage searchResultPage;
+	private AddToCartPage addToCartPage;
+	private OrderPage orderPage;
+	private LoginPage loginPage;
+	private AddressPage addressPage;
+	private ShippingPage shippingPage;
+	private PaymentPage paymentPage;
+	private OrderSummary orderSummary;
+	private OrderConfirmationPage orderConfirmationPage;
+
+	@Parameters("browser")
+	@BeforeMethod(groups = {"Smoke","Sanity","Regression"})
+	public void setup(String browser) {
+		launchApp(browser); 
+	}
+	
+	@AfterMethod(groups = {"Smoke","Sanity","Regression"})
+	public void tearDown() {
+		getDriver().quit();
+	}
+	
+	@Test(groups = "Regression",dataProvider = "getProduct", dataProviderClass = DataProviders.class)
+	public void endToEndTest(String productName, String qty, String size) throws Throwable {
+		Log.startTestCase("endToEndTest");
+		index= new IndexPage();
+		searchResultPage=index.searchProduct(productName);
+		addToCartPage=searchResultPage.clickOnProduct();
+		addToCartPage.enterQuantity(qty);
+		addToCartPage.selectSize(size);
+		addToCartPage.clickOnAddToCart();
+		orderPage=addToCartPage.clickOnCheckOut();
+		loginPage=orderPage.clickOnCheckOut();
+		addressPage=loginPage.login(prop.getProperty("username"), prop.getProperty("password"),addressPage);
+		shippingPage=addressPage.clickOnCheckOut();
+		shippingPage.checkTheTerms();
+		paymentPage=shippingPage.clickOnProceedToCheckOut();
+		orderSummary=paymentPage.clickOnPaymentMethod();
+		orderConfirmationPage=orderSummary.clickOnconfirmOrderBtn();
+		String actualMessage=orderConfirmationPage.validateConfirmMessage();
+		String expectedMsg="Your order on My Store is complete.";
+		Assert.assertEquals(actualMessage, expectedMsg);
+		Log.endTestCase("endToEndTest");
+	}
+
+}

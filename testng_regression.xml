@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+<suite name="Suite">
+	<listeners>
+		<listener class-name="com.automationstore.utility.ListenerClass"></listener>
+	</listeners>
+	<test thread-count="5" name="Regression">
+		<parameter name="browser" value="Chrome"></parameter>
+		<groups>
+			<run>
+				<include name="Regression"></include>
+			</run>
+		</groups>
+		<classes>
+			<class name="com.automationstore.testcases.HomePageTest" />
+			<class name="com.automationstore.testcases.OrderPageTest" />
+			<class name="com.automationstore.testcases.SearchResultPageTest" />
+			<class name="com.automationstore.testcases.LoginPageTest" />
+			<class name="com.automationstore.testcases.AddToCartPageTest" />
+			<class name="com.automationstore.testcases.AccountCreationPageTest" />
+			<class name="com.automationstore.testcases.IndexPageTest" />
+			<class name="com.automationstore.testcases.EndToEndTest" />
+		</classes>
+	</test> <!-- Test -->
+</suite> <!-- Suite -->
